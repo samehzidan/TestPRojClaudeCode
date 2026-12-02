@@ -6,9 +6,22 @@ const REPS = [
   { id: "james", name: "James Carter", role: "Design & build", initials: "JC" },
 ];
 const TIME_SLOTS = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00"];
-const STORAGE_KEY = "stonebridge_bookings";
+const STORAGE_KEY = "ridgefoster_bookings";
+const LEGACY_STORAGE_KEY = "stonebridge_bookings"; // pre-rebrand key
 
 // ---------- Storage (demo only: bookings live in this browser) ----------
+// One-time move of bookings saved under the old brand's key.
+(function migrateLegacyBookings() {
+  try {
+    const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (legacy === null) return;
+    if (localStorage.getItem(STORAGE_KEY) === null) {
+      localStorage.setItem(STORAGE_KEY, legacy);
+    }
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
+  } catch { /* storage unavailable: nothing to migrate */ }
+})();
+
 function loadBookings() {
   try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
   catch { return []; }
